@@ -12,6 +12,9 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# install.sh 把 node/cc-connect/ffmpeg 装进 ~/.local/bin；若当前 shell 还没把它加进
+# PATH（如刚装完没 reload），这里兜底补上，否则下面的 cc-connect 检测会误报未安装。
+export PATH="$HOME/.local/bin:$PATH"
 CC_BOTS_DIR="${CC_BOTS_DIR:-$HOME/cc-bots}"
 CC_CONFIG="${CC_CONFIG:-$HOME/.cc-connect/config.toml}"
 
@@ -21,7 +24,7 @@ warn() { printf '\033[33m! %s\033[0m\n' "$1"; }
 die()  { printf '\033[31m✗ %s\033[0m\n' "$1"; exit 1; }
 
 command -v cc-connect >/dev/null 2>&1 || die "未安装 cc-connect，请先跑 ./install.sh"
-[ -f "$CC_CONFIG" ] || warn "未找到 $CC_CONFIG（首次用 cc-connect 时它会生成；onboarding 也会创建）"
+[ -f "$CC_CONFIG" ] || warn "未找到 ${CC_CONFIG}（首次用 cc-connect 时它会生成；onboarding 也会创建）"
 
 bold "==> 新增飞书角色 bot"
 
@@ -33,11 +36,11 @@ read -rp "目录 slug（英文小写，如 bilibili）: " SLUG
 [[ "$SLUG" =~ ^[a-z0-9_-]+$ ]] || die "slug 只能是小写字母/数字/-/_"
 
 BOT_DIR="$CC_BOTS_DIR/$SLUG"
-[ -d "$BOT_DIR" ] && die "角色目录已存在：$BOT_DIR（换个 slug，或先删除）"
+[ -d "$BOT_DIR" ] && die "角色目录已存在：${BOT_DIR}（换个 slug，或先删除）"
 
 echo
 bold "可选示例人设（personas/）："
-mapfile -t PERSONAS < <(ls "$HERE/personas/"*.md 2>/dev/null | xargs -n1 basename)
+PERSONAS=(); while IFS= read -r _p; do PERSONAS+=("$_p"); done < <(ls "$HERE/personas/"*.md 2>/dev/null | xargs -n1 basename)
 i=1; for p in "${PERSONAS[@]}"; do echo "  $i) $p"; i=$((i+1)); done
 echo "  c) 自定义：手动填一个人设文件的绝对路径"
 read -rp "选人设 [1-${#PERSONAS[@]}/c]: " PCHOICE
@@ -99,7 +102,7 @@ cc-connect feishu new --project "$PROJECT" --qr-image "$QR" --timeout 600 --debu
 ONBOARD_PID=$!
 # 等二维码生成后弹出
 for _ in $(seq 1 30); do [ -f "$QR" ] && break; sleep 1; done
-[ -f "$QR" ] && { command -v open >/dev/null && open "$QR" || echo "二维码已存到 $QR，请手动打开扫码"; }
+[ -f "$QR" ] && { command -v open >/dev/null && open "$QR" || echo "二维码已存到 ${QR}，请手动打开扫码"; }
 wait $ONBOARD_PID
 ONBOARD_RC=$?
 set -e
@@ -107,7 +110,7 @@ set -e
 if ! grep -qE 'status=200|client_id|client_secret' "/tmp/feishu-$SLUG-onboard.log"; then
   warn "onboarding 日志未见成功标志（status=200/client_id）。"
   warn "若你已有飞书应用凭据，可改用 BIND：cc-connect feishu bind --project $PROJECT --app cli_xxx:sec_xxx"
-  die "onboarding 未成功，已建好的目录保留在 $BOT_DIR，修好凭据后可重跑 patch 步骤。"
+  die "onboarding 未成功，已建好的目录保留在 ${BOT_DIR}，修好凭据后可重跑 patch 步骤。"
 fi
 ok "onboarding 成功，凭据已写入 config.toml"
 
@@ -143,5 +146,5 @@ rm -f "$QR"
 echo
 bold "==> 完成 🎉"
 echo "  角色：$ROLE_NAME   project：$PROJECT   目录：$BOT_DIR"
-echo "  在飞书里搜「$ROLE_NAME」即可对话。搜不到 → 去飞书工作台确认该应用对你可见。"
+echo "  在飞书里搜「${ROLE_NAME}」即可对话。搜不到 → 去飞书工作台确认该应用对你可见。"
 echo "  验收日志：grep -E \"platform ready.*$PROJECT\" ~/.cc-connect/cc-connect.log"
