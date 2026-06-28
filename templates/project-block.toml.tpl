@@ -1,5 +1,5 @@
 # cc-connect config.toml 的单个角色块模板（供参考 / 手动配置时使用）
-# add-bot.sh 会在扫码 onboarding 后自动把 onboarding 写入的块 patch 成下面这个形态。
+# add-bot.sh 扫码 onboarding 后，会用本模板渲染出角色块直接写入 config.toml（占位符 {{...}} 会被替换）。
 # 若你想完全手动配置：把本块追加到 ~/.cc-connect/config.toml，填好 app_id/app_secret 再重启。
 
 [[projects]]
