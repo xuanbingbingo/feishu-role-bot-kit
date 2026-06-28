@@ -1,0 +1,9 @@
+# onboarding 临时二维码
+qr-*.png
+# onboarding 日志
+*.onboard.log
+# 备份
+*.bak
+*.bak.*
+# 系统
+.DS_Store
