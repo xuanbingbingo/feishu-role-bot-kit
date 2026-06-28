@@ -49,7 +49,7 @@
 ## 快速开始
 
 ```bash
-git clone <本仓库地址>
+git clone https://github.com/xuanbingbingo/feishu-role-bot-kit.git
 cd feishu-role-bot-kit
 
 # 1) 装可装的依赖（Node / cc-connect / ffmpeg）
